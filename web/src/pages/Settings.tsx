@@ -12,12 +12,15 @@ type SettingsData = {
 }
 type Cred = { id: string; label: string; rp_id: string; created_at: number; last_used_at: number | null }
 
-export function SettingsPage({ query, status }: { query: URLSearchParams; status: Status | null }) {
+export function SettingsPage({ query, status, onAuthorSaved }: {
+  query: URLSearchParams; status: Status | null; onAuthorSaved: (name: string) => void
+}) {
   const toast = useToast()
   const [s, setS] = useState<SettingsData | null>(null)
   const [creds, setCreds] = useState<Cred[]>([])
   const [wxSecret, setWxSecret] = useState('')
   const [author, setAuthor] = useState<string | null>(null)
+  const [savingAuthor, setSavingAuthor] = useState(false)
   const [xKeys, setXKeys] = useState({ x_client_id: '', x_client_secret: '' })
   const [busy, setBusy] = useState('')
   const coverRef = useRef<HTMLInputElement>(null)
@@ -72,6 +75,25 @@ export function SettingsPage({ query, status }: { query: URLSearchParams; status
 
   if (!s) return <div className="page narrow"><div className="skeleton" style={{ height: 30, width: '30%' }} /></div>
   const wxReady = s.secrets.wx_appid && s.secrets.wx_secret
+  const byline = (author ?? s.author).trim()
+  const length = Array.from(byline).length
+  const tooLong = length > 16
+
+  async function saveAuthor() {
+    if (savingAuthor || tooLong || byline === s?.author) return
+    setSavingAuthor(true)
+    try {
+      await api.put('/api/settings', { author: byline })
+      setS(prev => prev && { ...prev, author: byline })
+      setAuthor(null)
+      onAuthorSaved(byline)
+      toast('署名已保存')
+    } catch (e) {
+      toast((e as Error).message, 'error')
+    } finally {
+      setSavingAuthor(false)
+    }
+  }
 
   return (
     <div className="page narrow">
@@ -172,11 +194,17 @@ export function SettingsPage({ query, status }: { query: URLSearchParams; status
           <div className="setting">
             <span className="ic"><Ic.Pen size={17} /></span>
             <div className="body">
-              <div className="t">署名</div>
-              <div className="inline-form" style={{ marginTop: 8 }}>
-                <input className="input" value={author ?? s.author} onChange={e => setAuthor(e.target.value)} />
-                <button className="btn" disabled={author === null || author === s.author}
-                  onClick={async () => { await api.put('/api/settings', { author }); setAuthor(null); toast('署名已保存'); load() }}>保存</button>
+              <label className="t" htmlFor="author">署名</label>
+              <form className="inline-form" onSubmit={e => { e.preventDefault(); void saveAuthor() }}>
+                <input className="input" id="author" value={author ?? s.author} disabled={savingAuthor}
+                  aria-describedby="byline-preview" aria-invalid={tooLong} onChange={e => setAuthor(e.target.value)} />
+                <button className="btn" disabled={savingAuthor || tooLong || author === null || byline === s.author}>
+                  {savingAuthor ? '保存中…' : '保存署名'}
+                </button>
+              </form>
+              <div id="byline-preview" className="byline-preview" aria-live="polite">
+                <span>{tooLong ? '署名最多 16 个字符，请缩短后保存' : byline ? `公众号草稿署名预览 · ${byline}` : '公众号草稿将不显示署名'}</span>
+                <span>{length}/16</span>
               </div>
             </div>
           </div>

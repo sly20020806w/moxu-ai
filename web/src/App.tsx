@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { api, type Status } from './api'
 import { Login } from './Login'
 import { Today } from './pages/Today'
@@ -44,6 +44,13 @@ function Root() {
   const [auth, setAuth] = useState<{ registered: boolean; logged_in: boolean } | null>(null)
   const [route, setRoute] = useState<Route>(parseHash())
   const [status, setStatus] = useState<Status | null>(null)
+  const [byline, setByline] = useState<string | null>(null)
+  const authorVersion = useRef(0)
+
+  function authorSaved(name: string) {
+    authorVersion.current++
+    setByline(name)
+  }
 
   const refreshAuth = useCallback(() => {
     api.get<{ registered: boolean; logged_in: boolean }>('/api/auth/state').then(setAuth)
@@ -61,7 +68,15 @@ function Root() {
   useEffect(() => {
     if (!auth?.logged_in) return
     let alive = true
-    const tick = () => api.get<Status>('/api/status').then(s => alive && setStatus(s)).catch(() => {})
+    const tick = () => {
+      // A poll started before a save may still return the previous byline.
+      const version = authorVersion.current
+      api.get<Status>('/api/status').then(s => {
+        if (!alive || version !== authorVersion.current) return
+        setStatus(s)
+        setByline(null)
+      }).catch(() => {})
+    }
     tick()
     const t = window.setInterval(() => { if (document.visibilityState === 'visible') tick() }, 5000)
     window.addEventListener('cw-refresh-status', tick)
@@ -91,10 +106,11 @@ function Root() {
   else if (route.page === 'drafts') body = <Drafts />
   else if (route.page === 'published') body = <Publications />
   else if (route.page === 'habits') body = <Habits />
-  else if (route.page === 'settings') body = <SettingsPage query={route.query} status={status} />
+  else if (route.page === 'settings') body = <SettingsPage query={route.query} status={status} onAuthorSaved={authorSaved} />
   else body = <Today status={status} />
 
   const current = route.page === 'settings' ? 'settings' : route.page
+  const author = byline ?? status?.author
   const title = [...nav, { key: 'settings', label: '设置' }].find(n => n.key === current)?.label || document.title
 
   return (
@@ -102,7 +118,7 @@ function Root() {
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark"><Ic.Pen size={16} /></span>
-          <span>{document.title}<small>{status?.author ? `${status.author}的写作间` : '宋刘洋的写作间'}</small></span>
+          <span>{document.title}<small>{author ? `${author}的写作间` : '写作间'}</small></span>
         </div>
         <button className="btn primary capture-btn" onClick={startCapture}><Ic.Plus size={16} /> 记一笔</button>
         <nav className="nav" aria-label="主导航">
