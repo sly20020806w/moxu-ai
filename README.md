@@ -1,8 +1,20 @@
 # 宋刘洋的内容工作台
 
-个人版维护者与默认内容署名为 **宋刘洋**。本版本基于开源项目 [Gary Content Workbench](https://github.com/garycaogan/gary-content-workbench/tree/8df62b81448a26c85bf868043b6261e29c984947) 定制，保留原始 [MIT 许可和版权声明](LICENSE)。
+**个人版维护者**　[宋刘洋](https://github.com/sly20020806w)
 
-在一个工作区里整理素材、提炼选题、编辑长文、处理批注并生成多平台草稿。个人版使用独立的数据目录，支持 Windows 启动和本机中文字体。只有本人确认后才会推送至已连接平台的草稿箱。
+这个工作台把素材整理、选题、长文编辑、批注改稿和多平台草稿生成放在同一个工作区里。
+
+## 个人版改动
+
+宋刘洋使用 Codex 辅助完成了[个人版定制](https://github.com/sly20020806w/content-workbench/commit/46c0dd3bd2e4724f2351428984f966f0cd57968c)。
+
+- **Windows 启动与字体适配**　通过 [start.cmd](start.cmd) 启动服务。生成小红书图卡时，如果找不到原版使用的 macOS 字体，[启动器](start_windows.py) 会改用本机的微软雅黑。
+- **独立数据目录**　个人版在 Windows 下使用 `%LOCALAPPDATA%\SongLiuyangContentWorkbench`，与原版的草稿、设置和通行密钥记录分开存放。
+- **署名与批注**　写作间、通行密钥注册和新稿件默认使用宋刘洋的名字。批注和写作习惯用通用角色 `owner` 标记本人，避免把显示名称写进判断逻辑。
+
+## 项目来源与许可
+
+原作 [Gary Content Workbench](https://github.com/garycaogan/gary-content-workbench/tree/8df62b81448a26c85bf868043b6261e29c984947) 由 Gary（曹淦）开发。素材管理、AI 起稿、批注改稿和多平台草稿等核心功能来自原作。原始版权声明及使用条件见 [MIT 许可](LICENSE)。
 
 ## Windows 快速启动
 
