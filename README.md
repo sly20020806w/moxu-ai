@@ -137,4 +137,4 @@ cd web && npm run dev  # 前端开发；正式用 npm run build，后端直接�
 
 ## 开源许可
 
-墨序 AI 基于开源项目 [content-workbench](https://github.com/sly20020806w/moxu-ai/tree/8df62b81448a26c85bf868043b6261e29c984947) 二次开发，采用 [MIT 许可](LICENSE)。
+[MIT 许可](LICENSE)
