@@ -1,4 +1,4 @@
-"""Windows startup for 宋刘洋的内容工作台."""
+"""Windows startup for 墨序 AI (Moxu AI)."""
 import os
 from pathlib import Path
 

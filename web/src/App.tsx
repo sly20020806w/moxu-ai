@@ -95,14 +95,14 @@ function Root() {
   else body = <Today status={status} />
 
   const current = route.page === 'settings' ? 'settings' : route.page
-  const title = [...nav, { key: 'settings', label: '设置' }].find(n => n.key === current)?.label || '内容工作台'
+  const title = [...nav, { key: 'settings', label: '设置' }].find(n => n.key === current)?.label || document.title
 
   return (
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark"><Ic.Pen size={16} /></span>
-          <span>内容工作台<small>{status?.author ? `${status.author}的写作间` : '宋刘洋的写作间'}</small></span>
+          <span>{document.title}<small>{status?.author ? `${status.author}的写作间` : '宋刘洋的写作间'}</small></span>
         </div>
         <button className="btn primary capture-btn" onClick={startCapture}><Ic.Plus size={16} /> 记一笔</button>
         <nav className="nav" aria-label="主导航">

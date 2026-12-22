@@ -1,6 +1,7 @@
 @echo off
 setlocal
 chcp 65001 >nul
+title Moxu AI
 cd /d "%~dp0." || goto missing
 set "PYTHONUTF8=1"
 set "CW_DATA_DIR=%LOCALAPPDATA%\SongLiuyangContentWorkbench"

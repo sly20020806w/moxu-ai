@@ -72,7 +72,7 @@ def test_register_then_login_with_real_signatures():
     o = c.post("/api/auth/register/options", json={"setup_code": code}, headers=h).json()
     options = json.loads(o["options"])
     assert options["user"]["name"] == options["user"]["displayName"] == "宋刘洋"
-    assert options["rp"]["name"] == "宋刘洋的内容工作台"
+    assert options["rp"]["name"] == "墨序 AI"
     cred = authn.create(options)
     r = c.post("/api/auth/register/verify", json={"challenge_id": o["challenge_id"], "credential": cred, "setup_code": code}, headers=h)
     assert r.status_code == 200, r.text

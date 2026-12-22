@@ -20,7 +20,7 @@ import threading
 from pathlib import Path
 
 from . import clips, db, images
-from .config import _write_private, data_dir
+from .config import APP_TITLE, _write_private, data_dir
 from .sources import SourceError, _lark
 from .textutil import markdown_parser
 
@@ -280,7 +280,7 @@ def _insert_clip(doc: str, clip_id: int) -> None:
             _lark(["docs", "+media-insert", "--as", "user", "--doc", doc, "--file", f"{stem}.jpg", "--align", "center"],
                   cwd=Path(tmp), timeout=180)
             _write(["docs", "+update", "--as", "user", "--doc", doc, "--command", "append"],
-                   f"<p>[上面是视频的一帧：{clip['bytes'] // 1024 // 1024}MB，太大没放进飞书，原片在内容工作台里]</p>")
+                   f"<p>[上面是视频的一帧：{clip['bytes'] // 1024 // 1024}MB，太大没放进飞书，原片在 {APP_TITLE} 里]</p>")
             return
         os.link(clips.path_of(clip), Path(tmp, f"{stem}.mp4"))  # same volume: no copy
         _lark(["docs", "+media-insert", "--as", "user", "--doc", doc, "--file", f"{stem}.mp4", "--type", "file",

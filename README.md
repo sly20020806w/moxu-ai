@@ -1,12 +1,12 @@
-# 宋刘洋的内容工作台
+# 墨序 AI（Moxu AI）
 
 **个人版维护者**　[宋刘洋](https://github.com/sly20020806w)
 
-这个工作台把素材整理、选题、长文编辑、批注改稿和多平台草稿生成放在同一个工作区里。
+墨序 AI 把素材整理、选题、长文编辑、批注改稿和多平台草稿生成放在同一个工作区里。
 
 ## 个人版改动
 
-宋刘洋使用 Codex 辅助完成了[个人版定制](https://github.com/sly20020806w/content-workbench/commit/46c0dd3bd2e4724f2351428984f966f0cd57968c)。
+宋刘洋使用 Codex 辅助完成了[个人版定制](https://github.com/sly20020806w/moxu-ai/commit/46c0dd3bd2e4724f2351428984f966f0cd57968c)。
 
 - **Windows 启动与字体适配**　通过 [start.cmd](start.cmd) 启动服务。生成小红书图卡时，如果找不到原版使用的 macOS 字体，[启动器](start_windows.py) 会改用本机的微软雅黑。
 - **独立数据目录**　个人版在 Windows 下使用 `%LOCALAPPDATA%\SongLiuyangContentWorkbench`，与原版的草稿、设置和通行密钥记录分开存放。
@@ -29,7 +29,7 @@ npm.cmd --prefix web run build
 .\start.cmd
 ```
 
-文章起草需要登录 Claude Code。苹果芯片专用的本地转录和字幕对齐功能在 Windows 下不可用。首次使用个人版需要新建通行密钥，原版的草稿和凭证不会自动迁移。
+文章起草需要登录 Claude Code。苹果芯片专用的本地转录和字幕对齐功能在 Windows 下不可用。从之前的宋刘洋个人版升级时，数据目录和登录标识保持不变。飞书归档仍使用原来的「内容工作台 · 文章」文件夹。
 
 ## 它能做什么
 

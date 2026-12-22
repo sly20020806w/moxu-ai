@@ -15,7 +15,7 @@ from pathlib import Path
 
 DEFAULT_PORT = 8765
 DEFAULT_AUTHOR = "宋刘洋"
-APP_TITLE = f"{DEFAULT_AUTHOR}的内容工作台"
+APP_TITLE = "墨序 AI"
 
 
 def data_dir() -> Path:

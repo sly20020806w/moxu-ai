@@ -1,7 +1,7 @@
 [project]
 name = "content-workbench"
 version = "0.1.0"
-description = "宋刘洋的内容工作台：素材采集、选题提炼、按你的文风起草、批注改稿，推进公众号 / X / 知识星球草稿箱"
+description = "墨序 AI（Moxu AI）支持素材整理、AI 起稿、批注改稿和多平台草稿管理"
 maintainers = [{ name = "宋刘洋" }]
 license = "MIT"
 requires-python = ">=3.13"
