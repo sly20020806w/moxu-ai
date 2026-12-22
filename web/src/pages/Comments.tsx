@@ -6,7 +6,7 @@ import * as Ic from '../icons'
 
 /** Threads whose last word is the author's: what "按批注修改" will send. */
 export function waiting(threads: Thread[]): Thread[] {
-  return threads.filter(t => t.status === 'open' && (t.replies.length ? t.replies[t.replies.length - 1] : t).author === 'gary')
+  return threads.filter(t => t.status === 'open' && (t.replies.length ? t.replies[t.replies.length - 1] : t).author === 'owner')
 }
 
 /** Side panel listing comments like a Feishu doc: on a selection or on the whole piece, with replies. */
@@ -120,7 +120,7 @@ function ThreadCard({ t, active, located, onActivate, onChanged }: { t: Thread; 
           {t.status === 'open'
             ? <button className="btn ghost sm" onClick={() => setStatus('resolved')}><Ic.Check size={13} /> 解决</button>
             : <button className="btn ghost sm" onClick={() => setStatus('open')}>重新打开</button>}
-          {t.author === 'gary' && <button className="btn ghost sm danger" aria-label="删除批注" onClick={remove}><Ic.Trash size={13} /></button>}
+          {t.author === 'owner' && <button className="btn ghost sm danger" aria-label="删除批注" onClick={remove}><Ic.Trash size={13} /></button>}
         </div>
       )}
     </div>

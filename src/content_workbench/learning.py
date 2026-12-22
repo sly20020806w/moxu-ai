@@ -153,7 +153,7 @@ LEARN = """下面是 {name} 在 AI 写的底稿上亲手改过的地方，以及
 要求：
 - 每条习惯要具体到能照着做，比如“段落开头不用‘首先’，他会删掉”“数字后面爱补一句括号里的吐槽”，不要写“语言更口语化”这种空话。
 - 只总结在改动里真的出现过的；只出现一次、看不出规律的，先不写成习惯。
-- 已有的习惯：新证据支持的，evidence 加上次数；和新证据矛盾的，改写或删掉；source 是 gary 的（他自己加的）原样保留。
+- 已有的习惯：新证据支持的，evidence 加上次数；和新证据矛盾的，改写或删掉；source 是 owner 的（他自己加的）原样保留。
 - 每条带一两个他真实改过的例子（before/after 用原文里的片段，各 60 字以内）。
 - 总数不超过 {max_n} 条，按重要程度排。
 
@@ -192,7 +192,7 @@ def learn() -> dict:
     if not rounds:
         return {"summary": "没有新的改稿记录", "lessons": len(state.get("lessons", []))}
     since = state.get("learned_at") or 0
-    comments = db.rows("SELECT body, quote FROM comments WHERE author='gary' AND created_at > ? ORDER BY id LIMIT 60", (since,))
+    comments = db.rows("SELECT body, quote FROM comments WHERE author='owner' AND created_at > ? ORDER BY id LIMIT 60", (since,))
     rounds_text = _rounds_text(rounds)
     comments_text = "\n".join(f"- {('针对「' + c['quote'] + '」：') if c['quote'] else ''}{c['body']}" for c in comments) or "（无）"
     current = json.dumps(state.get("lessons", []), ensure_ascii=False)
@@ -214,7 +214,7 @@ def learn() -> dict:
                        "enabled": prev.get("enabled", True) if prev else True})
     kept = {l["id"] for l in merged}
     # the author's own habits and ones he switched off are his call, never dropped by the model
-    merged += [l for l in state.get("lessons", []) if l["id"] not in kept and (l.get("source") == "gary" or not l.get("enabled", True))]
+    merged += [l for l in state.get("lessons", []) if l["id"] not in kept and (l.get("source") == "owner" or not l.get("enabled", True))]
     state = {"lessons": merged[:MAX_LESSONS + 10], "learned_at": db.now(), "summary": str(result.get("summary", ""))[:300]}
     save(state)
     with db.tx() as conn:

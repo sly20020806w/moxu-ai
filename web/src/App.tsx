@@ -102,7 +102,7 @@ function Root() {
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-mark"><Ic.Pen size={16} /></span>
-          <span>内容工作台<small>{status?.author ? `${status.author} 的写作间` : '写作间'}</small></span>
+          <span>内容工作台<small>{status?.author ? `${status.author}的写作间` : '宋刘洋的写作间'}</small></span>
         </div>
         <button className="btn primary capture-btn" onClick={startCapture}><Ic.Plus size={16} /> 记一笔</button>
         <nav className="nav" aria-label="主导航">

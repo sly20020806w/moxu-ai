@@ -160,11 +160,12 @@ def test_case_search_job(monkeypatch):
     assert c.post(f"/api/drafts/{did}/cases", json={"query": " "}, headers=H).status_code == 400
 
 
-def test_persona_defaults_are_generic_and_configurable():
+def test_persona_defaults_to_workspace_owner_and_is_configurable():
     from content_workbench import prompts
     from content_workbench.config import Settings
     plain_one = prompts.build_extract(Settings(), {"source": "note", "title": "t", "body": "b"})
-    assert "Gary" not in plain_one and "深海圈" not in plain_one and "你在帮 作者从他的工作记录里" in plain_one
+    assert "深海圈" not in plain_one and "你在帮 宋刘洋从他的工作记录里" in plain_one
+    assert prompts.persona(Settings(author=""))["name"] == "作者"
     assert "（暂无）" in plain_one
     mine = Settings(author="小王", persona={"identity": "独立开发者", "x_style": "我在 X 上爱用短句。"})
     assert "你在帮 小王（独立开发者）从" in prompts.build_extract(mine, {"source": "note", "title": "t", "body": "b"})

@@ -11,7 +11,7 @@ from content_workbench import access
 from content_workbench.app import create_app
 from content_workbench.config import Settings
 
-TEAM, AUD, HOST = "gary", "aud-123", "write.example.com"
+TEAM, AUD, HOST = "owner", "aud-123", "write.example.com"
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 
 
@@ -21,7 +21,7 @@ def _b64(raw: bytes) -> str:
 
 def token(**overrides) -> str:
     now = time.time()
-    claims = {"iss": access.issuer(TEAM), "aud": [AUD], "email": "gary@example.com", "exp": now + 600, "nbf": now - 5}
+    claims = {"iss": access.issuer(TEAM), "aud": [AUD], "email": "owner@example.com", "exp": now + 600, "nbf": now - 5}
     claims.update(overrides)
     head = _b64(json.dumps({"alg": "RS256", "kid": "k1"}).encode())
     body = _b64(json.dumps(claims).encode())
@@ -36,7 +36,7 @@ def fake_jwks(monkeypatch):
 
 def client(login_mode="passkey"):
     s = Settings(rp_id=HOST, origins=[f"https://{HOST}"], allowed_hosts=[HOST],
-                 access_team=TEAM, access_aud=AUD, access_emails=["gary@example.com"], login_mode=login_mode)
+                 access_team=TEAM, access_aud=AUD, access_emails=["owner@example.com"], login_mode=login_mode)
     return TestClient(create_app(s, start_jobs=False), base_url=f"https://{HOST}")
 
 
@@ -63,7 +63,7 @@ def test_wrong_claims_are_refused(bad):
 
 def test_tampered_token_is_refused():
     head, body, sig = token().split(".")
-    forged = _b64(json.dumps({"iss": access.issuer(TEAM), "aud": [AUD], "email": "gary@example.com",
+    forged = _b64(json.dumps({"iss": access.issuer(TEAM), "aud": [AUD], "email": "owner@example.com",
                               "exp": time.time() + 600}).encode())
     r = client().get("/api/auth/state", headers={"Cf-Access-Jwt-Assertion": f"{head}.{forged}.{sig}"})
     assert r.status_code == 403

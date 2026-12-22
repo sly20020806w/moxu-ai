@@ -130,7 +130,7 @@ CREATE TABLE IF NOT EXISTS comments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     draft_id INTEGER NOT NULL REFERENCES drafts(id) ON DELETE CASCADE,
     parent_id INTEGER REFERENCES comments(id) ON DELETE CASCADE,  -- NULL = start of a thread
-    author TEXT NOT NULL,           -- gary | ai
+    author TEXT NOT NULL,           -- owner | ai
     body TEXT NOT NULL,
     quote TEXT,                     -- anchored text as it reads in the article (no Markdown); NULL = whole article
     prefix TEXT,                    -- a few characters before/after the quote, to tell repeats apart

@@ -16,7 +16,7 @@ from fastapi import Body, FastAPI, File, Form, HTTPException, Request, Response,
 from fastapi.responses import FileResponse, RedirectResponse
 
 from . import auth, clips, comments, db, images, jobs, learning, llm, prompts, publish, sources, video, xarticle, xhs, zsxq
-from .config import SecretStore, Settings, data_dir, ensure_setup_code
+from .config import APP_TITLE, SecretStore, Settings, data_dir, ensure_setup_code
 from .textutil import X_LIMIT, normalize_emphasis, thread_report, wechat_html, x_weighted_length
 
 WX_INLINE_MAX = 1024 * 1024 - 4096      # media/uploadimg: jpg/png under 1MB
@@ -38,7 +38,7 @@ def field_revs(draft: dict) -> dict:
 
 def create_app(settings: Settings | None = None, start_jobs: bool = True) -> FastAPI:
     settings = settings or Settings.load()
-    app = FastAPI(title="内容工作台", docs_url=None, redoc_url=None, openapi_url=None)
+    app = FastAPI(title=APP_TITLE, docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
     app.add_middleware(auth.Guard)
     store = SecretStore()
@@ -451,7 +451,7 @@ def create_app(settings: Settings | None = None, start_jobs: bool = True) -> Fas
         if not db.row("SELECT 1 x FROM drafts WHERE id=?", (did,)):
             raise HTTPException(404)
         quote = str(body.get("quote") or "").strip()[:500] or None
-        cid = comments.add(did, "gary", text[:4000], quote=quote, prefix=str(body.get("prefix") or "")[:60] or None,
+        cid = comments.add(did, "owner", text[:4000], quote=quote, prefix=str(body.get("prefix") or "")[:60] or None,
                            suffix=str(body.get("suffix") or "")[:60] or None)
         return {"id": cid}
 
@@ -463,7 +463,7 @@ def create_app(settings: Settings | None = None, start_jobs: bool = True) -> Fas
             raise HTTPException(404)
         if not text:
             raise HTTPException(400, "回复是空的")
-        return {"id": comments.add(root["draft_id"], "gary", text[:4000], parent_id=cid)}
+        return {"id": comments.add(root["draft_id"], "owner", text[:4000], parent_id=cid)}
 
     @app.patch("/api/comments/{cid}")
     def update_comment(cid: int, body: dict = Body(...)):
@@ -479,7 +479,7 @@ def create_app(settings: Settings | None = None, start_jobs: bool = True) -> Fas
         found = db.row("SELECT * FROM comments WHERE id=?", (cid,))
         if not found:
             raise HTTPException(404)
-        if found["author"] != "gary" and found["parent_id"] is not None:
+        if found["author"] != "owner" and found["parent_id"] is not None:
             raise HTTPException(400, "AI 的回复不能单独删，可以把整条批注标成已解决")
         with db.tx() as conn:
             conn.execute("DELETE FROM comments WHERE id=?", (cid,))
@@ -561,7 +561,7 @@ def create_app(settings: Settings | None = None, start_jobs: bool = True) -> Fas
                 continue
             prev = known.get(str(l.get("id") or ""), {})
             out.append({**prev, "id": prev.get("id") or __import__("secrets").token_hex(4), "rule": rule[:300],
-                        "enabled": bool(l.get("enabled", True)), "source": prev.get("source", "gary"),
+                        "enabled": bool(l.get("enabled", True)), "source": prev.get("source", "owner"),
                         "examples": prev.get("examples", []), "evidence": prev.get("evidence", 0)})
         state["lessons"] = out
         learning.save(state)
@@ -1414,7 +1414,7 @@ def main() -> None:
 
     import uvicorn
 
-    parser = argparse.ArgumentParser(description="内容工作台")
+    parser = argparse.ArgumentParser(description=APP_TITLE)
     sub = parser.add_subparsers(dest="cmd")
     serve = sub.add_parser("serve", help="启动（默认）")
     serve.add_argument("--host", default="127.0.0.1")

@@ -67,7 +67,7 @@ export function Habits() {
               <input type="checkbox" checked={l.enabled !== false} aria-label="启用这条习惯" onChange={e => edit(i, { enabled: e.target.checked })} />
               <div className="body">
                 <AutoTextarea className="habit-rule" value={l.rule} onChange={e => edit(i, { rule: e.target.value })} />
-                <div className="d">{l.source === 'gary' ? '你加的' : `从 ${l.evidence || 1} 处改动里学到`}</div>
+                <div className="d">{l.source === 'owner' ? '你加的' : `从 ${l.evidence || 1} 处改动里学到`}</div>
                 {(l.examples || []).filter(e => e.before || e.after).map((e, k) => (
                   <div key={k} className="habit-ex"><del>{e.before}</del><span className="faint">→</span><ins>{e.after}</ins></div>
                 ))}
@@ -81,7 +81,7 @@ export function Habits() {
             <span className="ic"><Ic.Plus size={16} /></span>
             <div className="body"><div className="inline-form" style={{ marginTop: 0 }}>
               <input className="input" value={newRule} onChange={e => setNewRule(e.target.value)} placeholder="自己加一条，比如：结尾不要升华，聊完就收" />
-              <button className="btn" disabled={!newRule.trim()} onClick={() => { setDraft(d => [...(d || []), { id: '', rule: newRule.trim(), enabled: true, source: 'gary' }]); setNewRule('') }}>加上</button>
+              <button className="btn" disabled={!newRule.trim()} onClick={() => { setDraft(d => [...(d || []), { id: '', rule: newRule.trim(), enabled: true, source: 'owner' }]); setNewRule('') }}>加上</button>
             </div></div>
           </div>
         </div>

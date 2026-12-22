@@ -70,7 +70,10 @@ def test_register_then_login_with_real_signatures():
     authn = SoftAuthenticator()
 
     o = c.post("/api/auth/register/options", json={"setup_code": code}, headers=h).json()
-    cred = authn.create(json.loads(o["options"]))
+    options = json.loads(o["options"])
+    assert options["user"]["name"] == options["user"]["displayName"] == "宋刘洋"
+    assert options["rp"]["name"] == "宋刘洋的内容工作台"
+    cred = authn.create(options)
     r = c.post("/api/auth/register/verify", json={"challenge_id": o["challenge_id"], "credential": cred, "setup_code": code}, headers=h)
     assert r.status_code == 200, r.text
     assert not setup_code_path().exists(), "setup code must be single-use"

@@ -1,4 +1,4 @@
-"""Comments like a Feishu doc, AI revision from comments, and learning from Gary's edits."""
+"""Comments like a Feishu doc, AI revision from comments, and learning from the owner's edits."""
 
 import json
 
@@ -30,6 +30,7 @@ def test_threads_replies_and_pending():
     c.patch(f"/api/comments/{root}", json={"status": "resolved"}, headers=H)
     assert [t["id"] for t in comments.pending(did)] == [ai]
     threads = c.get(f"/api/drafts/{did}/comments").json()
+    assert threads[0]["author"] == threads[1]["replies"][0]["author"] == "owner"
     assert threads[1]["replies"][0]["body"] == "补：我也是这么想的" and threads[0]["status"] == "resolved"
     assert c.post(f"/api/drafts/{did}/comments", json={"body": " "}, headers=H).status_code == 400
 
@@ -106,7 +107,7 @@ def test_rounds_one_per_ai_version_and_learning(monkeypatch):
     r1 = learning.record_round(did, "这个问题挺有意思。\n\n第二段。", "idle")
     r2 = learning.record_round(did, "这个问题挺有意思的。\n\n第二段。", "publish")
     assert r1 == r2 and len(learning.pending_rounds()) == 1
-    learning.save({"lessons": [{"id": "g1", "rule": "署名用 Gary曹淦", "source": "gary", "enabled": True}]})
+    learning.save({"lessons": [{"id": "g1", "rule": "署名用 宋刘洋", "source": "owner", "enabled": True}]})
 
     def fake(prompt, timeout=600, tools=None, max_turns=2):
         assert "首先，我们来看一下" in prompt and "g1" in prompt
@@ -117,13 +118,13 @@ def test_rounds_one_per_ai_version_and_learning(monkeypatch):
     out = learning.learn()
     assert out["lessons"] == 2 and learning.pending_rounds() == []
     text = learning.lessons_prompt()
-    assert "开头不用" in text and "署名用 Gary曹淦" in text and "他改过" in text
+    assert "开头不用" in text and "署名用 宋刘洋" in text and "他改过" in text
     state = c.get("/api/learning").json()
     assert len(state["lessons"]) == 2 and state["rounds"][0]["draft_id"] == did
     lessons = [dict(l, enabled=(l["id"] != "g1")) for l in state["lessons"]]
     c.put("/api/learning/lessons", json={"lessons": lessons + [{"rule": "少用分号"}]}, headers=H)
     text = learning.lessons_prompt()
-    assert "少用分号" in text and "署名用 Gary曹淦" not in text
+    assert "少用分号" in text and "署名用 宋刘洋" not in text
 
 
 def test_learning_sees_every_change_of_a_heavy_edit(monkeypatch):
@@ -147,12 +148,12 @@ def test_learning_sees_every_change_of_a_heavy_edit(monkeypatch):
 def test_prompts_carry_the_whole_voice_guide(tmp_path, monkeypatch):
     from content_workbench import prompts
     from content_workbench.config import Settings
-    guide = tmp_path / "gary-voice.md"
+    guide = tmp_path / "owner-voice.md"
     guide.write_text("开头" + "很长的文风指南。" * 2000 + "最后一节在这里", encoding="utf-8")
     settings = Settings.load()
     settings.voice_guide_path = str(guide)
     draft = {"title": "题", "body": "正文"}
-    assert "最后一节在这里" in prompts.build_revise_comments(settings, draft, "[批注 1] 针对全文\n  Gary：改", "（无）")
+    assert "最后一节在这里" in prompts.build_revise_comments(settings, draft, "[批注 1] 针对全文\n  宋刘洋：改", "（无）")
 
 
 def test_title_change_is_part_of_the_round_and_stale_saves_cannot_restore_notes():

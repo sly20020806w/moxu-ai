@@ -126,7 +126,7 @@ export type XhsCover = { kicker?: string; lines?: string[]; highlight?: string; 
 export type XhsCard = { title?: string; points?: string[] }
 export type XhsState = { title?: string; body?: string; tags?: string[]; cover?: XhsCover; cards?: XhsCard[]
   card_images?: number[]; extra_images?: number[]; generating?: boolean; error?: string | null; generated_at?: number }
-export type CommentMsg = { id: number; author: 'gary' | 'ai'; body: string; created_at: number }
+export type CommentMsg = { id: number; author: 'owner' | 'ai'; body: string; created_at: number }
 export type Thread = CommentMsg & { draft_id: number; quote: string | null; prefix: string | null; suffix: string | null
   status: 'open' | 'resolved'; replies: CommentMsg[] }
 export type RevisionInfo = { before: number; after: number; summary: string; at: number; threads: number; answered: number }

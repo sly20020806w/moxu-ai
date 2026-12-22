@@ -36,10 +36,10 @@ from webauthn.helpers.structs import (
 )
 
 from . import access, db
-from .config import Settings, clear_setup_code, ensure_setup_code
+from .config import APP_TITLE, DEFAULT_AUTHOR, Settings, clear_setup_code, ensure_setup_code
 
 COOKIE = "cw_session"
-USER_ID = b"gary-content-workbench"
+USER_ID = b"song-liuyang-content-workbench"
 CHALLENGE_TTL = 300
 PUBLIC_API = {"/api/auth/state", "/api/auth/register/options", "/api/auth/register/verify",
               "/api/auth/login/options", "/api/auth/login/verify"}
@@ -118,8 +118,8 @@ def registration_options(request: Request, settings: Settings, setup_code: str |
     existing = [PublicKeyCredentialDescriptor(id=base64url_to_bytes(r["id"]))
                 for r in db.rows("SELECT id FROM credentials WHERE rp_id=?", (settings.rp_id,))]
     opts = generate_registration_options(
-        rp_id=settings.rp_id, rp_name="内容工作台", user_name="gary", user_id=USER_ID,
-        user_display_name=settings.author or "owner", exclude_credentials=existing,
+        rp_id=settings.rp_id, rp_name=APP_TITLE, user_name=settings.author or DEFAULT_AUTHOR, user_id=USER_ID,
+        user_display_name=settings.author or DEFAULT_AUTHOR, exclude_credentials=existing,
         authenticator_selection=AuthenticatorSelectionCriteria(
             resident_key=ResidentKeyRequirement.REQUIRED,
             user_verification=UserVerificationRequirement.REQUIRED),

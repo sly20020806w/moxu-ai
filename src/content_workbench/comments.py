@@ -43,7 +43,7 @@ def pending(draft_id: int) -> list[dict]:
     out = []
     for t in threads(draft_id):
         last = (t["replies"] or [t])[-1]
-        if t["status"] == "open" and last["author"] == "gary":
+        if t["status"] == "open" and last["author"] == "owner":
             out.append(t)
     return out
 
@@ -95,7 +95,7 @@ def _thread_text(t: dict, name: str = "作者") -> str:
     where = f"批注的原文：「{t['quote']}」" if t.get("quote") else "针对全文"
     lines = [f"[批注 {t['id']}] {where}"]
     for m in [t] + t["replies"]:
-        lines.append(f"  {name if m['author'] == 'gary' else 'AI'}：{m['body']}")
+        lines.append(f"  {name if m['author'] == 'owner' else 'AI'}：{m['body']}")
     return "\n".join(lines)
 
 

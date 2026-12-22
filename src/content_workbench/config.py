@@ -1,7 +1,7 @@
 """Paths, settings and owner-only secret storage.
 
 All personal data lives under one private directory outside the repository
-(default ``~/.local/share/deepsea/content-workbench``). The directory is 0700 and
+(default ``~/.local/share/song-liuyang-content-workbench``). The directory is 0700 and
 every file written by this module is 0600.
 """
 
@@ -14,12 +14,16 @@ from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
 DEFAULT_PORT = 8765
+DEFAULT_AUTHOR = "宋刘洋"
+APP_TITLE = f"{DEFAULT_AUTHOR}的内容工作台"
 
 
 def data_dir() -> Path:
-    default = Path.home() / ".local/share/content-workbench"
-    legacy = Path.home() / ".local/share/deepsea/content-workbench"  # first installs used this
-    path = Path(os.environ.get("CW_DATA_DIR") or (legacy if legacy.exists() else default))
+    if os.name == "nt" and os.environ.get("LOCALAPPDATA"):
+        default = Path(os.environ["LOCALAPPDATA"]) / "SongLiuyangContentWorkbench"
+    else:
+        default = Path.home() / ".local/share/song-liuyang-content-workbench"
+    path = Path(os.environ.get("CW_DATA_DIR") or default)
     path.mkdir(parents=True, exist_ok=True)
     os.chmod(path, 0o700)
     return path
@@ -43,7 +47,7 @@ class Settings:
     rp_id: str = "localhost"
     origins: list[str] = field(default_factory=lambda: [f"http://localhost:{DEFAULT_PORT}"])
     allowed_hosts: list[str] = field(default_factory=lambda: [f"localhost:{DEFAULT_PORT}", f"127.0.0.1:{DEFAULT_PORT}"])
-    author: str = ""                    # byline, e.g. "Gary曹淦"
+    author: str = DEFAULT_AUTHOR         # Editable byline for new drafts
     session_days: int = 30
     # Who the drafts are written for. Keys: name, identity, speaker_hint,
     # table_rule, manual_title, x_style, domain (see prompts.persona for defaults).

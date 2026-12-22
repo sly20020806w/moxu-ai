@@ -77,7 +77,7 @@ def test_every_scene_type_builds_a_registered_composition():
          "source": "@x · TikTok", "badges": [{"text": "21.6万粉"}], "clip": {"src": "assets/clip-a.mp4", "w": 1080, "h": 1920, "fill": "full"}},
         {"type": "clip", "say": "a", "title": "原片", "label": "标注", "source": "@x", "clip": {"src": "assets/clip-b.mp4", "w": 1280, "h": 720, "fill": "window"}},
         {"type": "cta", "say": "a", "image": {"src": "assets/img-2.png", "w": 1708, "h": 1630}, "badge": "已开源",
-         "chips": [{"text": "Claude Code"}], "command": "帮我装 github.com/x/y", "sign": "我是 Gary", "sign_sub": "小字"},
+         "chips": [{"text": "Claude Code"}], "command": "帮我装 github.com/x/y", "sign": "我是 宋刘洋", "sign_sub": "小字"},
     ]
     for frame in (vs.VERTICAL, vs.LANDSCAPE):
         for style in vs.STYLES.values():
@@ -134,10 +134,10 @@ def test_plan_render_guard_and_edit_api(monkeypatch):
         ]})
     monkeypatch.setattr(llm, "run", fake)
     assert c.post(f"/api/drafts/{did}/video/plan", headers=H).json()["status"] == "planning"
-    video.plan(Settings(author="Gary"), did)
+    video.plan(Settings(author="宋刘洋"), did)
     v = c.get(f"/api/drafts/{did}").json()["video"]
     assert [s["type"] for s in v["scenes"]] == ["hook", "shot", "points", "cta"]
-    assert v["scenes"][1]["image"] == pic and v["scenes"][-1]["sign"] == "我是 Gary"
+    assert v["scenes"][1]["image"] == pic and v["scenes"][-1]["sign"] == "我是 宋刘洋"
 
     v = c.put(f"/api/drafts/{did}/video", json={"scenes": v["scenes"][:2] + [{"type": "shot", "say": "新镜头"}], "voice": "nope", "bgm": False},
               headers=H).json()
