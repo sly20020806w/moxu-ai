@@ -2,8 +2,7 @@
 
 All context goes into the prompt over stdin; the CLI runs from the private data
 directory so no project instruction files are picked up, and tool use is denied.
-This calls Anthropic's service under the author's own subscription — it is not
-offline inference, and the UI says so."""
+The CLI uses the signed-in account and sends text to Anthropic for processing."""
 
 from __future__ import annotations
 

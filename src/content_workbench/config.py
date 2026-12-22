@@ -90,9 +90,8 @@ class Settings:
     access_team: str = ""
     access_aud: str = ""
     access_emails: list[str] = field(default_factory=list)
-    # "passkey": Access, then a passkey session. "access": the Cloudflare Access
-    # email code is the login (the author's choice 2026-10-14, so new devices need no
-    # passkey); only takes effect when Access is configured.
+    # In "access" mode, Cloudflare Access email verification replaces the
+    # passkey session only when Access is configured.
     login_mode: str = "passkey"
 
     @property

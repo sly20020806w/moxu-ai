@@ -1,27 +1,19 @@
 # 墨序 AI（Moxu AI）
 
-**个人版维护者**　[宋刘洋](https://github.com/sly20020806w)
+墨序 AI 是一款面向中文创作者的写作工作台。把笔记和会议记录整理成选题，沿着原文核对观点，再按自己的写作风格起草、批注和改稿。
 
-墨序 AI 把素材整理、选题、长文编辑、批注改稿和多平台草稿生成放在同一个工作区里。
+## 从素材到草稿
 
-## 个人版改动
-
-宋刘洋使用 Codex 辅助完成了[个人版定制](https://github.com/sly20020806w/moxu-ai/commit/46c0dd3bd2e4724f2351428984f966f0cd57968c)。
-
-- **Windows 启动与字体适配**　通过 [start.cmd](start.cmd) 启动服务。生成小红书图卡时，如果找不到原版使用的 macOS 字体，[启动器](start_windows.py) 会改用本机的微软雅黑。
-- **独立数据目录**　个人版在 Windows 下使用 `%LOCALAPPDATA%\SongLiuyangContentWorkbench`，与原版的草稿、设置和通行密钥记录分开存放。
-- **署名与批注**　写作间、通行密钥注册和新稿件默认使用宋刘洋的名字。批注和写作习惯用通用角色 `owner` 标记本人，避免把显示名称写进判断逻辑。
-- **署名预览**　在「设置 → 发布渠道」输入笔名，即可预览公众号草稿署名。超过 16 个字符时会提示缩短，保存成功后侧边栏同步更新。内容署名与软件版权分开管理。
-
-## 项目来源与许可
-
-原作 [Gary Content Workbench](https://github.com/garycaogan/gary-content-workbench/tree/8df62b81448a26c85bf868043b6261e29c984947) 由 Gary（曹淦）开发。素材管理、AI 起稿、批注改稿和多平台草稿等核心功能来自原作。原始版权声明及使用条件见 [MIT 许可](LICENSE)。
+1. **整理素材**　粘贴笔记或导入飞书文档，查看每个选题对应的原文摘录。
+2. **起草与校对**　选定角度后生成初稿，在正文旁回复批注，对比修改前后的内容，必要时撤回。
+3. **设置署名**　在「设置 → 发布渠道」预览公众号草稿署名。超过 16 个字符时，页面会提示缩短。保存后，侧边栏同步更新。
+4. **准备多平台内容**　将长文整理为公众号草稿、小红书图文或短视频分镜，再逐项检查。
 
 ## Windows 快速启动
 
 本机依赖已安装时，双击 `start.cmd` 并打开 [本地工作台](http://localhost:8765)。首次注册时使用窗口显示的初始化码创建自己的通行密钥。使用结束后按 Ctrl+C。
 
-如果从个人版源码压缩包安装，先安装 Python 3.13、uv、Node.js 22 或更新版本和 FFmpeg，再在项目根目录运行以下命令。
+如果从源码安装，先安装 Python 3.13、uv、Node.js 22 或更新版本和 FFmpeg，再在项目根目录运行以下命令。
 
 ```powershell
 uv sync --frozen
@@ -30,9 +22,9 @@ npm.cmd --prefix web run build
 .\start.cmd
 ```
 
-文章起草需要登录 Claude Code。苹果芯片专用的本地转录和字幕对齐功能在 Windows 下不可用。从之前的宋刘洋个人版升级时，数据目录和登录标识保持不变。飞书归档仍使用原来的「内容工作台 · 文章」文件夹。
+文章起草需要登录 Claude Code。苹果芯片专用的本地转录和字幕对齐功能在 Windows 下不可用。从旧版本升级时，数据目录和登录标识保持不变。飞书归档仍使用原来的「内容工作台 · 文章」文件夹。
 
-## 它能做什么
+## 功能详解
 
 **收素材**：随手记、录音（本机 Whisper 转写，音频不出电脑）、飞书妙记（每两小时自动拉你自己的）、飞书文档和表格。
 
@@ -56,7 +48,7 @@ npm.cmd --prefix web run build
 
 **手机上也能用**：整个页面适配手机，配合 Cloudflare Tunnel + Access 可以用自己的域名、邮箱验证码登录。
 
-## 它不做什么
+## 平台限制与数据处理
 
 - 不替你发表。所有平台都只到草稿箱，发表要你自己点。
 - 小红书个人号没有发布接口，工作台只负责把图和字准备好，最后在小红书 App 里存草稿或发布。
@@ -66,12 +58,10 @@ npm.cmd --prefix web run build
 
 ## macOS 安装
 
-最省事的办法：把这个仓库的链接丢给你自己的 Claude Code 或 Codex，让它照着这份说明帮你装、帮你配。下面是它需要知道的。
-
 需要：macOS（录音转写和视频字幕对齐用 Apple 芯片上的 mlx-whisper，开机自启用 launchd）、Python 3.13 和 [uv](https://docs.astral.sh/uv/)、Node 22+、ffmpeg、已登录的 Claude Code。短视频第一次出片时会用 npx 下载 HyperFrames 和它的无头 Chrome（`npx hyperframes browser ensure`），字体（Noto Sans SC、Noto Serif SC、得意黑，都是 OFL 协议）第一次用到时下载到数据目录。可选：飞书的 lark-cli（飞书素材和留档）、Playwright 的 Chromium（知识星球扫码、画视频封面）、cloudflared（外网访问）。
 
 ```bash
-# 从个人版项目根目录运行以下命令
+# 在项目根目录运行以下命令
 uv sync --extra transcribe            # 不需要录音转写就去掉 --extra transcribe
 (cd web && npm install && npm run build)
 .venv/bin/playwright install chromium # 只有知识星球扫码需要
@@ -98,7 +88,7 @@ uv sync --extra transcribe            # 不需要录音转写就去掉 --extra t
 
 工作台会在每个请求上校验 Access 令牌的签名、受众、有效期和邮箱，校验不过一律拒绝。
 
-## 配成你自己的
+## 工作区配置
 
 设置都在数据目录的 `settings.json` 里（Windows 下为 `%LOCALAPPDATA%\SongLiuyangContentWorkbench`，其他系统默认 `~/.local/share/song-liuyang-content-workbench/`）。和“你是谁、你怎么写”有关的几项：
 
@@ -144,3 +134,7 @@ uv run pytest          # 后端测试
 cd web && npm test     # 编辑器测试：正文打开再保存，Markdown 原样回来
 cd web && npm run dev  # 前端开发；正式用 npm run build，后端直接提供 web/dist
 ```
+
+## 开源许可
+
+墨序 AI 基于开源项目 [content-workbench](https://github.com/sly20020806w/moxu-ai/tree/8df62b81448a26c85bf868043b6261e29c984947) 二次开发，采用 [MIT 许可](LICENSE)。
